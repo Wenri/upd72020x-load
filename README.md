@@ -12,8 +12,8 @@ It provides the functionality to upload the firmware required for certain extens
    This process is non-persistent, the chipset RAM is cleared when the power supply is removed.
  * The error message `ERROR: SET_DATAx never go to zero` is apparently sometimes(?) caused by a conflict with the XHCI kernel driver. 
    Use `echo -n 0000:02:00.0 > /sys/bus/pci/drivers/xhci_hcd/unbind` before and `echo -n 0000:02:00.0 > /sys/bus/pci/drivers/xhci_hcd/bind` after running upd72020x-load, with the correct PCI address for your computer.
- * The script `upd72020x-check-and-init` automates the upload process. It parses the output of `dmesg` for uPD72020x controllers which failed to initialize during boot and attemps to upload the firmware file to them.
-   It also performs the driver unbind/bind commands to work around the conflict with the XHCI kernel driver.
+ * The script `upd72020x-check-and-init` automates the upload process. It parses the output of `dmesg` for uPD72020x controllers which failed to initialize during boot (kernel messages such as `FW is not ready/loaded yet.`, `HW is in an error state.` or `firmware failed to download`) and attempts to upload the firmware file to them.
+   To work around the conflict with the XHCI kernel driver, it unbinds `xhci_hcd` from the controller and resets it before the upload; afterwards it resets the device again and triggers a PCI remove/rescan so the kernel re-enumerates the controller with the freshly loaded firmware.
    I simply call the script from rc.local, but a SystemD service file is also included.
    For using SystemD, please adjust the paths/environment variables in the unit file according to your install locations of script, loader and firmware image.
    If no environment variables are set, the script presumes that loader and firmware image are co-located with itself in the same directory.
